@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Same Call — Voice Calls and Translated Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #0d1322;
+      --surface-frame: #141b2d;
+      --surface-card: #19212f;
+      --surface-pill: #151b2b;
+      --surface-tag: #151c2c;
+      --surface-btn: #101725;
+      --surface-swap: #101827;
+      --border-subtle: #202737;
+      --border-card: #2d3743;
+      --border-ring: #26303f;
+      --ink-primary: #dfe3ea;
+      --ink-secondary: #c0c6d0;
+      --ink-eyebrow: #a4aeba;
+      --ink-muted: #8d99a9;
+      --ink-glyph: #9ba3b1;
+      --accent-pink: #e84d85;
+      --accent-dot: #e94f86;
+      --accent-amber: #f5b942;
+      --waveform: #c9d5dc;
+      --hero-btn-bg: #d9e0e8;
+      --hero-btn-ink: #101723;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%;
+      background-color: var(--ground);
+      color: var(--ink-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--ground);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    /* Top 54px Status Bar Clearance */
+    .status-bar {
+      height: 54px;
+      padding: 16px 24px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.2px;
+      flex-shrink: 0;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    /* App Navigation Bar */
+    .nav-bar {
+      height: 48px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+    .nav-btn:active {
+      background-color: var(--surface-pill);
+    }
+    .nav-title-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.3px;
+    }
+    .nav-timer {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .lang-pill {
+      height: 36px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 15px;
+      background-color: var(--surface-btn);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 8px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* Two-Person Call Stage */
+    .call-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      height: 236px;
+    }
+    .caller-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background-color: var(--surface-frame);
+      border: 1px solid var(--border-subtle);
+    }
+    .caller-card.speaking {
+      border-color: var(--ink-eyebrow);
+    }
+    .caller-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .caller-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13, 19, 34, 0) 50%, rgba(13, 19, 34, 0.85) 100%);
+      pointer-events: none;
+    }
+    .caller-meta {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .name-tag {
+      background-color: var(--surface-tag);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 12px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 18px;
+      padding-right: 4px;
+    }
+    .wave-bar {
+      width: 2px;
+      height: 6px;
+      border-radius: 2px;
+      background-color: var(--waveform);
+      transition: height 120ms ease;
+    }
+    /* Live Translation Card */
+    .transcript-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .transcript-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .live-state {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-eyebrow);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-dot);
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .sim-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .line-original {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+    .line-translated {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--ink-primary);
+      letter-spacing: -0.2px;
+    }
+    .transcript-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+    }
+    .replay-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 15px;
+      background-color: var(--surface-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 160ms ease;
+    }
+    .replay-btn:active {
+      transform: scale(0.97);
+    }
+    .amber-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-amber);
+    }
+    .audio-mode-btn {
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 15px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .audio-mode-btn.active {
+      background-color: var(--surface-btn);
+      color: var(--ink-primary);
+      border-color: var(--ink-eyebrow);
+    }
+    /* One-Thumb Call Controls */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      margin-top: auto;
+    }
+    .ctrl-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-pill);
+      color: var(--ink-glyph);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 160ms ease, color 160ms ease;
+    }
+    .ctrl-btn:active {
+      transform: scale(0.94);
+    }
+    .ctrl-btn.active {
+      background-color: var(--hero-btn-bg);
+      color: var(--hero-btn-ink);
+      border-color: var(--hero-btn-bg);
+    }
+    .ctrl-btn.end-call {
+      background-color: var(--accent-pink);
+      border-color: var(--accent-pink);
+      color: #ffffff;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    /* Bottom Tab Bar */
+    .tab-bar {
+      height: 76px;
+      padding: 8px 24px 20px;
+      background-color: var(--surface-btn);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+    .tab-item {
+      min-width: 64px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .tab-item.active {
+      color: var(--ink-primary);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot {
+        animation: none;
+      }
+      .wave-bar, .ctrl-btn, .replay-btn {
+        transition: none;
+      }
+    }
+    [hidden]{display:none!important}
+    .call-setup{padding:20px 16px;color:var(--ink-primary);}
+    .call-setup h1{font-size:25px;letter-spacing:-.04em;font-weight:650}
+    .call-setup p{font-size:14px;line-height:1.5;color:var(--ink-secondary);margin:7px 0 16px}
+    .call-setup label{display:block;margin:12px 0;font-size:14px}
+    .call-setup :is(input,select,textarea,button){min-height:44px;border:1px solid var(--border-card);border-radius:14px;padding:10px 13px;font:inherit;color:var(--ink-primary);background:var(--surface-card)}
+    .call-setup :is(input,select,textarea){display:block;width:100%;margin-top:6px;color-scheme:dark}
+    .setup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+    .call-setup button{cursor:pointer;font-weight:650}
+    #hostCall{background:var(--hero-btn-bg);color:var(--hero-btn-ink)}
+    #sampleCall{grid-column:span 2}
+    .text-row{padding:0;margin-top:12px}
+    .call-setup [role=status]:empty{display:none}
+    .real-call .caller-img,.real-call .caller-scrim,.real-call .lang-pill{visibility:hidden}
+    .real-call .caller-card{background:linear-gradient(155deg,var(--surface-card),var(--surface-tag))}
+    .real-call .caller-card::before{content:attr(data-initial);position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:650;color:var(--ink-secondary)}
+    .tab-item:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top 54px Status Bar -->
+    <header class="status-bar" aria-label="Status bar">
+      <span>9:41</span>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="20" x2="4" y2="16"></line>
+          <line x1="9" y1="20" x2="9" y2="12"></line>
+          <line x1="14" y1="20" x2="14" y2="8"></line>
+          <line x1="19" y1="20" x2="19" y2="4"></line>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+        <svg width="20" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="16" height="10" rx="2"></rect>
+          <line x1="22" y1="11" x2="22" y2="13"></line>
+        </svg>
+      </div>
+    </header>
+    <!-- App Navigation Bar -->
+    <nav class="nav-bar" aria-label="Call navigation">
+      <button class="nav-btn" type="button" aria-label="Back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="nav-title-group">
+        <div class="nav-brand">
+          <svg width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v5Z"></path>
+            <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path>
+          </svg>
+          <span>Same Call</span>
+        </div>
+        <span class="nav-timer" id="callTimer">Sample call</span>
+      </div>
+      <button class="lang-pill" type="button" aria-label="Languages: French and Romanian">
+        FR ↔ RO
+      </button>
+    </nav>
+    <!-- Main Screen Content -->
+    <main class="main-content">
+      <!-- Two-Person Call Stage -->
+      <section class="call-stage" aria-label="Call participants">
+        <div class="caller-card" id="leaCard">
+          <img
+            class="caller-img"
+            data-img="0"
+            src="./juice-0.jpg"
+            alt="Léa, a woman with long wavy brown hair in a teal collared shirt, speaking into a smartphone in warm window light"
+          />
+          <div class="caller-scrim"></div>
+          <div class="caller-meta">
+            <span class="name-tag">Léa · FR</span>
+          </div>
+        </div>
+        <div class="caller-card speaking" id="bunicaCard">
+          <img
+            class="caller-img"
+            data-img="1"
+            src="./juice-1.jpg"
+            alt="bunica, an older woman with short silvery hair and thin-rimmed glasses in a cream knit sweater, smiling softly"
+          />
+          <div class="caller-scrim"></div>
+          <div class="caller-meta">
+            <span class="name-tag">bunică · RO</span>
+            <div class="waveform" id="waveform" aria-hidden="true">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Live Translation & Transcript -->
+      <section class="transcript-card" aria-label="Live translation">
+        <div class="transcript-header">
+          <div class="live-state">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="liveStatusText">Translating · RO → FR</span>
+          </div>
+          <span class="sim-badge">Simulated</span>
+        </div>
+        <p class="line-original" id="originalLine">RO: “Bună ziua! Cum merge totul?”</p>
+        <p class="line-translated" id="translatedLine">FR: « Bonjour ! Comment ça va ? »</p>
+        <div class="transcript-actions">
+          <button class="replay-btn" id="replayBtn" type="button">
+            <span class="amber-dot" aria-hidden="true"></span>
+            <span>Replay line</span>
+          </button>
+          <button class="audio-mode-btn active" id="audioModeBtn" type="button" aria-pressed="true">
+            Hearing: Translated
+          </button>
+        </div>
+      </section>
+      <!-- One-Thumb Call Controls -->
+      <section class="controls-row" aria-label="Call controls">
+        <div class="ctrl-item">
+          <button class="ctrl-btn" id="muteBtn" type="button" aria-label="Mute microphone" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="22"></line>
+            </svg>
+          </button>
+          <span class="ctrl-label">Mute</span>
+        </div>
+        <div class="ctrl-item">
+          <button class="ctrl-btn" id="speakerBtn" type="button" aria-label="Toggle speaker" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+          <span class="ctrl-label">Speaker</span>
+        </div>
+        <div class="ctrl-item">
+          <button class="ctrl-btn end-call" id="endBtn" type="button" aria-label="End call">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+              <line x1="22" y1="2" x2="2" y2="22"></line>
+            </svg>
+          </button>
+          <span class="ctrl-label">End</span>
+        </div>
+      </section>
+    </main>
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar" aria-label="App tabs">
+      <button class="tab-item" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Start call</span>
+      </button>
+      <button class="tab-item active" type="button" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>Sample call</span>
+      </button>
+      <button class="tab-item" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Join call</span>
+      </button>
+    </nav>
+  </div>
+  <script src="app.js" defer></script>
+<a href="./settings.html" style="position:fixed;right:12px;top:12px;z-index:1000;padding:8px 12px;border-radius:10px;background:#10252d;color:#fff;font:600 14px system-ui;text-decoration:none">Settings</a>
+<script src="./usage.js"></script>
+</body></html>
