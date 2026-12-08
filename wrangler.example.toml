@@ -1,0 +1,13 @@
+name = "same-call"
+main = "worker.mjs"
+compatibility_date = "2026-12-07"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/account-api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "same-call-accounts"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
