@@ -1,3 +1,3 @@
 # same-call
 
-Application source for Cloudflare Workers.
+Cloudflare Worker source.
