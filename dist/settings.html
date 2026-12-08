@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same Call settings</title>
+<style>
+body{background:#0c1920;color:#f2f9fa;font:16px/1.6 system-ui;margin:0;padding:24px}
+main{max-width:38rem;margin:auto}a{color:#8deaf2}button{font:inherit;padding:.5rem .9rem;margin:.3rem .3rem .3rem 0}
+section{padding:1rem 0;border-top:1px solid #3b545d}h2{font-size:1.2rem}
+</style>
+<main><a href="./">Back to Same Call</a><h1>Settings</h1>
+<section><h2>Account</h2><p id="status" role="status">Checking account…</p>
+<a id="login" href="/account-api/login" hidden>Continue with Google</a>
+<div id="actions" hidden><button data-action="logout">Sign out</button><button data-action="delete">Delete account sessions</button></div></section>
+<section id="privacy"><h2>Privacy</h2><p>Microphone access is requested when starting or joining a call. The other participant hears your original audio. Typed messages can be translated where browser support is available. Share call setup codes directly with your intended participant.</p>
+<p>Google sign-in uses your Google account identifier and verified email to create a session. The session cookie expires after seven days. You can remove your stored account sessions here and clear locally saved app data in your browser settings.</p></section>
+<section id="terms"><h2>Terms of use</h2><p>Use the app lawfully and respect other people’s privacy. Only share content you are authorized to share. App features depend on your device, browser, and connection. Your applicable consumer rights continue to apply.</p></section>
+</main><script src="./settings.js" defer></script></html>
