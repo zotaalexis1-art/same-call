@@ -121,7 +121,7 @@
       font-variant-numeric: tabular-nums;
     }
     .lang-pill {
-      height: 36px;
+      height: 44px;
       min-width: 44px;
       padding: 0 12px;
       border-radius: 15px;
@@ -405,6 +405,26 @@
     .real-call .caller-card{background:linear-gradient(155deg,var(--surface-card),var(--surface-tag))}
     .real-call .caller-card::before{content:attr(data-initial);position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:650;color:var(--ink-secondary)}
     .tab-item:disabled{opacity:.45;cursor:default}
+    .connection-help{background:var(--surface-pill);border:1px solid var(--border-subtle);border-radius:14px;padding:10px 12px;margin:10px 0 14px;color:var(--ink-secondary);font-size:13px!important;line-height:1.45!important}
+    #applySignal{width:100%;margin-top:8px}
+    #copySignal{margin-top:8px}
+    .saved-templates{border-top:1px solid var(--border-subtle);margin-top:22px;padding-top:18px}
+    .saved-templates h2{font-size:18px;line-height:1.25;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .saved-templates p{color:var(--ink-secondary);font-size:13px;line-height:1.45;margin:6px 0 10px}
+    .paid-badge{display:inline-block;border:1px solid var(--accent-amber);border-radius:999px;padding:1px 8px;color:var(--accent-amber);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .paid-note{color:var(--ink-muted)!important}
+    #templateForm{margin-top:12px;padding:12px;border:1px solid var(--border-subtle);border-radius:16px;background:var(--surface-pill)}
+    #templateForm p{margin-bottom:0}
+    .template-list{display:grid;gap:10px;margin-top:12px}
+    .template-card{border:1px solid var(--border-subtle);border-radius:16px;padding:12px;background:var(--surface-card);min-width:0}
+    .template-title{color:var(--ink-primary)!important;font-weight:700!important;margin:0 0 5px!important;overflow-wrap:anywhere}
+    .template-preview{color:var(--ink-secondary)!important;margin:0 0 5px!important;overflow-wrap:anywhere}
+    .template-meta{color:var(--ink-muted)!important;margin:0 0 8px!important}
+    .template-empty{color:var(--ink-muted)!important;margin:12px 0!important}
+    .template-actions{display:flex;gap:8px;align-items:center}
+    .template-actions button{flex:1;margin:0!important}
+    #savedTemplates :is(input,select,button){max-width:100%}
+    @media (max-width:380px){.setup-actions{grid-template-columns:1fr}#sampleCall{grid-column:auto}.template-actions{flex-direction:column}.template-actions button{width:100%}}
 </style>
 </head>
 <body>
